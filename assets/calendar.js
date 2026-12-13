@@ -62,9 +62,52 @@
     return "future";
   }
 
+  // ---- Cardboard look -------------------------------------------------
+  // Small seeded random numbers, so each door is uneven in its own way but
+  // looks the same on every visit.
+  function rng(seed) {
+    var s = seed * 9301 + 49297;
+    return function () {
+      s = (s * 9301 + 49297) % 233280;
+      return s / 233280;
+    };
+  }
+
+  // A die-cut outline: a not-quite-rectangle with slightly wobbly edges.
+  // Jitter is in pixels-ish terms, so it is scaled by the tile's size.
+  function cutOutline(rand, w, h) {
+    var jx = 1.6 / w, jy = 1.6 / h; // ~1.6% of a cell, in tile percentages
+    function j(k) { return (rand() - 0.5) * 2 * k; }
+    var pts = [];
+    var steps = 5;
+    var corners = [[0, 0], [100, 0], [100, 100], [0, 100]];
+    for (var c = 0; c < 4; c++) {
+      var p0 = corners[c], p1 = corners[(c + 1) % 4];
+      for (var i = 0; i < steps; i++) {
+        var t = i / steps;
+        var x = p0[0] + (p1[0] - p0[0]) * t;
+        var y = p0[1] + (p1[1] - p0[1]) * t;
+        if (i === 0) { // corner: nudge inwards a little more
+          x += (x === 0 ? 1 : -1) * Math.abs(j(jx * 1.6));
+          y += (y === 0 ? 1 : -1) * Math.abs(j(jy * 1.6));
+        } else if (p0[1] === p1[1]) {
+          y += j(jy * 0.8) + (y === 0 ? jy * 0.9 : -jy * 0.9);
+        } else {
+          x += j(jx * 0.8) + (x === 0 ? jx * 0.9 : -jx * 0.9);
+        }
+        pts.push(x.toFixed(2) + "% " + y.toFixed(2) + "%");
+      }
+    }
+    return "polygon(" + pts.join(", ") + ")";
+  }
+
+  var HINGES = ["left", "left", "right", "top", "left", "right"];
+
   cfg.days.forEach(function (d) {
     var state = stateOf(d.day);
     var a = d.area; // [col, row, w, h]
+    var rand = rng(d.day * 7 + 3);
+    var hinge = d.hinge || HINGES[Math.floor(rand() * HINGES.length)];
 
     var li = document.createElement("li");
     li.className = "cell";
@@ -75,8 +118,13 @@
     else if (a[2] > a[3]) li.classList.add("is-wide");
 
     var tile = document.createElement(state === "future" ? "button" : "a");
-    tile.className = "tile is-" + state + " look-" + d.look;
+    tile.className = "tile is-" + state + " look-" + d.look + " hinge-" + hinge;
     tile.dataset.day = d.day;
+    tile.style.setProperty("--cut", cutOutline(rand, a[2], a[3]));
+    // How far this door was left open, and how it warped: a bit different each time.
+    tile.style.setProperty("--ajar", (26 + rand() * 12).toFixed(1) + "deg");
+    tile.style.setProperty("--warp", ((rand() - 0.5) * 3).toFixed(2) + "deg");
+    tile.style.setProperty("--tilt", ((rand() - 0.5) * 1.6).toFixed(2) + "deg");
     if (state === "future") {
       tile.type = "button";
       tile.setAttribute("aria-label", "Day " + d.day + ", opens on December " + d.day);
@@ -102,6 +150,9 @@
     num.textContent = d.day;
     door.appendChild(num);
     door.appendChild(hintNode(d.hint));
+    var light = document.createElement("span");
+    light.className = "light";
+    door.appendChild(light);
     if (state === "today") {
       var tag = document.createElement("span");
       tag.className = "today-tag";

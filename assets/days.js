@@ -9,6 +9,7 @@
  *             (e.g. "assets/hints/13.png") also works.
  *   area    – where the tile sits on the 4-column grid:
  *             [column, row, width, height] (1-based, in grid cells).
+ *   hinge   – optional: "left", "right" or "top" (otherwise picked per day).
  *   look    – door pattern: "green", "red", "cream", "stripes-green",
  *             "stripes-red", "dots-green", "dots-red", "check".
  *

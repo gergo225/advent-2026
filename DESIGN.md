@@ -54,10 +54,17 @@ These are fixed rules for the calendar hub.
    day one. Days before today are shown **opened** (the door has swung
    open and the picture inside is visible). Today and every later day
    are **closed**.
+   Doors should look like a real cardboard advent calendar: die-cut
+   flaps with slightly uneven edges (paper is never a perfect
+   rectangle), a bit of paper grain, and a dark little box behind each
+   one. An opened door is only left **slightly ajar** (pulled out at an
+   angle on its hinge, never flung fully open), so the picture inside
+   peeks out of the gap. Each door is uneven and ajar in its own way.
 2. **Future days don't spoil.** Every tile shows its day number. Each
    tile also carries a small picture hinting at what's inside (e.g. a cat
-   for a cat-related page). From the **day after today** onwards that
-   picture is **blurred**, so it teases without giving anything away.
+   for a cat-related page). From the **day after today** onwards the
+   **whole tile is blurred** (door, number and picture together, so it
+   looks cohesive), teasing without giving anything away.
    Today's picture is shown clearly on its closed, glowing door.
 3. **Open on today.** When the page loads it scrolls to today's tile.
 
@@ -76,7 +83,7 @@ Behaviour that follows from these:
 
 - `index.html` is the hub. Tiles are built by `assets/calendar.js` from the
   per-day config in `assets/days.js` (hint picture, grid position, door
-  pattern). The hints there are placeholders until each day's page exists.
+  pattern, optional `hinge`: left, right or top). The hints there are placeholders until each day's page exists.
 - The grid has 4 columns of square cells. Each day lists its
   `[column, row, width, height]`; together they must cover every cell
   exactly once, so there are no holes.

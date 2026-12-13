@@ -98,7 +98,7 @@ body {
   gap: var(--gap);
 }
 
-.cell { position: relative; perspective: 700px; }
+.cell { position: relative; }
 
 .tile {
   position: absolute;
@@ -116,39 +116,97 @@ body {
 }
 .tile:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
 
-/* The space behind each door */
+/* ---- Doors ----------------------------------------------------------- */
+/*
+ * Each tile is a die-cut cardboard door (--cut is its slightly uneven
+ * outline, set per day in calendar.js). Behind it is a dark little box with
+ * the day's picture. Opened days are left ajar, not flung open.
+ */
+
+.tile { perspective: 750px; perspective-origin: 50% 50%; filter: drop-shadow(0 0 .6px rgba(40, 12, 4, .85)); }
+
+/* The box behind the door */
 .inside {
   position: absolute;
   inset: 0;
-  border-radius: var(--radius);
-  background: var(--paper);
-  box-shadow: inset 0 3px 10px rgba(60, 30, 10, .28);
+  clip-path: var(--cut);
+  background:
+    radial-gradient(120% 90% at 50% 50%, #6b4630 0%, #3d2417 70%, #24140c 100%);
   display: grid;
   place-items: center;
   overflow: hidden;
 }
-.inside .hint { font-size: calc(var(--cell) * .5); }
-.is-big .inside .hint { font-size: calc(var(--cell) * .95); }
-.inside-num {
+.inside::after { /* shadow the door throws into the box */
+  content: "";
   position: absolute;
-  right: 8px;
-  bottom: 5px;
-  font: 800 .95rem/1 var(--serif);
-  color: var(--red-dark);
-  opacity: .75;
+  inset: 0;
+  background: linear-gradient(90deg, rgba(0, 0, 0, .55), rgba(0, 0, 0, 0) 55%);
 }
+.hinge-right .inside::after { background: linear-gradient(270deg, rgba(0, 0, 0, .55), rgba(0, 0, 0, 0) 55%); }
+.hinge-top .inside::after { background: linear-gradient(180deg, rgba(0, 0, 0, .55), rgba(0, 0, 0, 0) 55%); }
+
+.inside .hint {
+  position: absolute;
+  font-size: calc(var(--cell) * .5);
+  line-height: 1;
+  filter: drop-shadow(0 3px 3px rgba(0, 0, 0, .45));
+  /* sits towards the side that opens, so it peeks out of the gap */
+  right: 6%;
+  top: 50%;
+  transform: translateY(-50%);
+}
+.hinge-right .inside .hint { right: auto; left: 6%; }
+.hinge-top .inside .hint { right: auto; left: 50%; top: auto; bottom: 6%; transform: translateX(-50%); }
+.is-big .inside .hint { font-size: calc(var(--cell) * .8); }
+.inside-num { display: none; }
 
 /* The door */
 .door {
   position: absolute;
   inset: 0;
-  border-radius: var(--radius);
+  clip-path: var(--cut);
   overflow: hidden;
   transform-origin: left center;
-  transition: transform .65s cubic-bezier(.3, .7, .3, 1.05);
+  transform: rotateZ(var(--tilt));
+  transition: transform .7s cubic-bezier(.3, .7, .3, 1.05);
   backface-visibility: hidden;
-  box-shadow: 0 2px 0 rgba(0, 0, 0, .12);
 }
+.hinge-right .door { transform-origin: right center; }
+.hinge-top .door { transform-origin: center top; }
+
+/* paper grain */
+.door::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+  opacity: .22;
+  mix-blend-mode: multiply;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .3 0 0 0 0 .2 0 0 0 0 .1 0 0 0 .9 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+/* the cut edge catches a little light */
+.door::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+  box-shadow: inset 0 0 0 1.5px rgba(255, 248, 232, .35), inset 0 -2px 3px rgba(0, 0, 0, .15);
+}
+/* light falling on a door that has been pulled open */
+.door .light {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity .7s;
+  background: linear-gradient(90deg, rgba(0, 0, 0, .05), rgba(255, 255, 255, .22) 70%, rgba(255, 255, 255, .35));
+}
+.hinge-right .door .light { background: linear-gradient(270deg, rgba(0, 0, 0, .05), rgba(255, 255, 255, .22) 70%, rgba(255, 255, 255, .35)); }
+.hinge-top .door .light { background: linear-gradient(180deg, rgba(0, 0, 0, .05), rgba(255, 255, 255, .2) 70%, rgba(255, 255, 255, .3)); }
+
 .door .num {
   position: absolute;
   left: 10px;
@@ -188,21 +246,39 @@ body {
 
 /* ---- States ---------------------------------------------------------- */
 
-/* Past days: door swung open, the picture inside is visible. */
-.is-past .door { transform: rotateY(-78deg); filter: brightness(.9); }
-.is-past .door .hint { display: none; }
+/* Past days: door left ajar, the picture peeks out of the gap. */
+.cell:has(.is-past) { z-index: 1; }
+.is-past { filter: drop-shadow(0 0 .6px rgba(40, 12, 4, .85)) drop-shadow(3px 4px 3px rgba(40, 12, 4, .35)); }
+.is-past .door,
+.is-today.is-opening .door { transform: rotateY(calc(-1 * var(--ajar))) rotateX(var(--warp)) rotateZ(var(--tilt)); }
+.hinge-right.is-past .door,
+.hinge-right.is-today.is-opening .door { transform: rotateY(var(--ajar)) rotateX(var(--warp)) rotateZ(var(--tilt)); }
+.hinge-top.is-past .door,
+.hinge-top.is-today.is-opening .door { transform: rotateX(calc(1.1 * var(--ajar))) rotateY(var(--warp)) rotateZ(var(--tilt)); }
+.is-past .door .light,
+.is-today.is-opening .door .light { opacity: 1; }
+/* raw white cardboard shows along the torn free edge, and a crease at the hinge */
+.is-past .door::after,
+.is-today.is-opening .door::after {
+  box-shadow: inset -4px 0 0 -1px #f4ecdc, inset -5px 0 2px -1px rgba(0, 0, 0, .25), inset 3px 0 2px -1px rgba(0, 0, 0, .3);
+}
+.hinge-right.is-past .door::after,
+.hinge-right.is-today.is-opening .door::after {
+  box-shadow: inset 4px 0 0 -1px #f4ecdc, inset 5px 0 2px -1px rgba(0, 0, 0, .25), inset -3px 0 2px -1px rgba(0, 0, 0, .3);
+}
+.hinge-top.is-past .door::after,
+.hinge-top.is-today.is-opening .door::after {
+  box-shadow: inset 0 -4px 0 -1px #f4ecdc, inset 0 -5px 2px -1px rgba(0, 0, 0, .25), inset 0 3px 2px -1px rgba(0, 0, 0, .3);
+}
 
 /* Today: closed, glowing, picture visible, inviting a tap. */
-.is-today { z-index: 2; }
-.is-today .door {
-  box-shadow: 0 0 0 3px var(--gold), 0 0 22px 4px rgba(233, 180, 76, .75);
-  animation: glow 2.2s ease-in-out infinite;
-}
-.is-today.is-opening .door { transform: rotateY(-78deg); animation: none; }
+.cell:has(.is-today) { z-index: 2; }
+.is-today { animation: glow 2.2s ease-in-out infinite; }
 .today-tag {
   position: absolute;
   left: 10px;
   bottom: 8px;
+  z-index: 2;
   padding: 3px 8px;
   border-radius: 999px;
   background: var(--gold);
@@ -213,12 +289,13 @@ body {
   text-transform: uppercase;
 }
 @keyframes glow {
-  0%, 100% { box-shadow: 0 0 0 3px var(--gold), 0 0 14px 2px rgba(233, 180, 76, .55); }
-  50% { box-shadow: 0 0 0 3px var(--gold), 0 0 26px 7px rgba(233, 180, 76, .9); }
+  0%, 100% { filter: drop-shadow(0 0 .6px rgba(40, 12, 4, .85)) drop-shadow(0 0 4px rgba(233, 180, 76, .9)) drop-shadow(0 0 8px rgba(233, 180, 76, .5)); }
+  50% { filter: drop-shadow(0 0 .6px rgba(40, 12, 4, .85)) drop-shadow(0 0 7px rgba(233, 180, 76, 1)) drop-shadow(0 0 16px rgba(233, 180, 76, .8)); }
 }
 
-/* Future days: closed, number visible, picture blurred (no spoilers). */
-.is-future .door .hint { filter: blur(7px) saturate(.8); opacity: .85; }
+/* Future days: the whole tile is blurred (number too), so nothing is spoiled. */
+.is-future { filter: blur(3.5px) saturate(.85); }
+.is-future .door .hint { filter: blur(3px); }
 .is-future .inside { visibility: hidden; }
 .is-future.nope { animation: nope .4s ease; }
 @keyframes nope {
@@ -229,8 +306,8 @@ body {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .door { transition: none; }
-  .is-today .door, .is-future.nope { animation: none; }
+  .door, .door .light { transition: none; }
+  .is-today, .is-future.nope { animation: none; }
 }
 
 /* ---- Footer & toast -------------------------------------------------- */
@@ -262,6 +339,3 @@ body {
   z-index: 10;
 }
 .toast.show { opacity: 1; transform: translate(-50%, 0); }
-
-/* An opened door shows its plain back side. */
-.is-past .door .num { display: none; }

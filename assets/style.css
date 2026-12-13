@@ -387,7 +387,9 @@ body {
   will-change: transform;
 }
 .card.diving-deep { transition: transform 1s cubic-bezier(.5, 0, .75, .3); }
-body:has(.card.diving) { overflow: hidden; }
+/* The zoomed card is far bigger than the screen. Clip it, or mobile
+   browsers grow the layout viewport and the light overlay drifts off-centre. */
+html:has(.card.diving), body:has(.card.diving) { overflow: clip; overflow: hidden; }
 
 /* the door swings wide as the camera arrives */
 .tile.is-diving { z-index: 5; }
@@ -401,7 +403,11 @@ body:has(.card.diving) { overflow: hidden; }
 /* light from the world inside the box */
 .portal {
   position: fixed;
-  inset: 0;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  height: 100dvh;
   z-index: 20;
   pointer-events: none;
   opacity: 0;

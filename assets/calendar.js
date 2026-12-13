@@ -95,10 +95,26 @@
         } else {
           x += j(jx * 0.8) + (x === 0 ? jx * 0.9 : -jx * 0.9);
         }
-        pts.push(x.toFixed(2) + "% " + y.toFixed(2) + "%");
+        pts.push([+x.toFixed(2), +y.toFixed(2)]);
       }
     }
-    return "polygon(" + pts.join(", ") + ")";
+    return pts;
+  }
+
+  // The perforated cut line: short cuts with tiny uncut paper bridges in
+  // between, which tear when the door is opened.
+  var SVG = "http://www.w3.org/2000/svg";
+  function perforation(outline) {
+    var svg = document.createElementNS(SVG, "svg");
+    svg.setAttribute("class", "perf");
+    svg.setAttribute("viewBox", "0 0 100 100");
+    svg.setAttribute("preserveAspectRatio", "none");
+    svg.setAttribute("aria-hidden", "true");
+    var poly = document.createElementNS(SVG, "polygon");
+    poly.setAttribute("points", outline.map(function (p) { return p.join(","); }).join(" "));
+    poly.setAttribute("vector-effect", "non-scaling-stroke");
+    svg.appendChild(poly);
+    return svg;
   }
 
   var HINGES = ["left", "left", "right", "top", "left", "right"];
@@ -120,7 +136,10 @@
     var tile = document.createElement(state === "future" ? "button" : "a");
     tile.className = "tile is-" + state + " look-" + d.look + " hinge-" + hinge;
     tile.dataset.day = d.day;
-    tile.style.setProperty("--cut", cutOutline(rand, a[2], a[3]));
+    var outline = cutOutline(rand, a[2], a[3]);
+    tile.style.setProperty("--cut", "polygon(" + outline.map(function (p) {
+      return p[0] + "% " + p[1] + "%";
+    }).join(", ") + ")");
     // How far this door was left open, and how it warped: a bit different each time.
     tile.style.setProperty("--ajar", (26 + rand() * 12).toFixed(1) + "deg");
     tile.style.setProperty("--warp", ((rand() - 0.5) * 3).toFixed(2) + "deg");
@@ -161,6 +180,7 @@
     }
 
     tile.appendChild(inside);
+    tile.appendChild(perforation(outline));
     tile.appendChild(door);
     li.appendChild(tile);
     grid.appendChild(li);

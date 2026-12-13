@@ -57,7 +57,10 @@ These are fixed rules for the calendar hub.
    Doors should look like a real cardboard advent calendar: die-cut
    flaps with slightly uneven edges (paper is never a perfect
    rectangle), a bit of paper grain, and a dark little box behind each
-   one. An opened door is only left **slightly ajar** (pulled out at an
+   one. The cut is perforated: short cuts with tiny uncut paper bridges
+   between them, so a closed door shows a dashed cut line and an opened
+   one leaves small torn nubs on the frame. The door's edges keep its
+   own color (no light rim). An opened door is only left **slightly ajar** (pulled out at an
    angle on its hinge, never flung fully open), so the picture inside
    peeks out of the gap. Each door is uneven and ajar in its own way.
 2. **Future days don't spoil.** Every tile shows its day number. Each

@@ -1,0 +1,364 @@
+@font-face {
+  font-family: "Playfair Display";
+  font-weight: 800;
+  font-display: swap;
+  src: url("fonts/playfair-display-latin-800-normal.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Playfair Display";
+  font-weight: 800;
+  font-display: swap;
+  src: url("fonts/playfair-display-latin-ext-800-normal.woff2") format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+:root {
+  --green: #1f5c42;
+  --green-dark: #14402f;
+  --green-light: #2f7a58;
+  --red: #c9343c;
+  --red-dark: #9c2530;
+  --cream: #f7eedc;
+  --paper: #efe1c4;
+  --gold: #e9b44c;
+  --ink: #2b1d14;
+
+  --gap: 8px;
+  --pad: 14px;
+  --width: min(100vw, 460px);
+  --cell: calc((var(--width) - 2 * var(--pad) - 3 * var(--gap)) / 4);
+  --radius: 14px;
+  --serif: "Playfair Display", Georgia, "Times New Roman", serif;
+}
+
+* { box-sizing: border-box; }
+
+html { -webkit-text-size-adjust: 100%; }
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  color: var(--ink);
+  background-color: var(--green-dark);
+  /* faint snowflake pattern */
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='90' height='90' viewBox='0 0 90 90'%3E%3Cg stroke='%23ffffff' stroke-opacity='.07' stroke-width='2' stroke-linecap='round' fill='none'%3E%3Cpath d='M45 30v30M32 37.5l26 15M32 52.5l26-15M45 30l-4-4M45 30l4-4M45 60l-4 4M45 60l4 4'/%3E%3C/g%3E%3C/svg%3E");
+}
+
+.card {
+  width: var(--width);
+  margin: 0 auto;
+  min-height: 100vh;
+  padding: calc(var(--pad) + env(safe-area-inset-top)) var(--pad) calc(28px + env(safe-area-inset-bottom));
+  background: var(--cream);
+}
+
+@media (min-width: 500px) {
+  .card {
+    margin: 28px auto;
+    min-height: 0;
+    border-radius: 34px;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, .35);
+  }
+}
+
+/* ---- Countdown header ---------------------------------------------- */
+
+.countdown { text-align: center; padding: 10px 0 18px; }
+
+.countdown-title {
+  margin: 0 0 4px;
+  font: 800 1.35rem/1.1 var(--serif);
+  color: var(--red);
+}
+
+.countdown-clock {
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  gap: 8px;
+  color: var(--green-dark);
+}
+.countdown-clock div { display: flex; flex-direction: column; align-items: center; min-width: 3.2ch; }
+.countdown-clock span { font: 800 2.6rem/1 var(--serif); font-variant-numeric: tabular-nums; }
+.countdown-clock small { font-size: .7rem; letter-spacing: .08em; text-transform: uppercase; opacity: .65; margin-top: 2px; }
+.countdown-clock b { font: 800 2.2rem/1 var(--serif); color: var(--red); }
+.countdown-clock[hidden] { display: none; }
+
+/* ---- Grid ------------------------------------------------------------ */
+
+.grid {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(4, var(--cell));
+  grid-auto-rows: var(--cell);
+  gap: var(--gap);
+}
+
+.cell { position: relative; }
+
+.tile {
+  position: absolute;
+  inset: 0;
+  display: block;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius);
+  font: inherit;
+  color: inherit;
+  text-decoration: none;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  scroll-margin: 40px;
+}
+.tile:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
+
+/* ---- Doors ----------------------------------------------------------- */
+/*
+ * Each tile is a die-cut cardboard door (--cut is its slightly uneven
+ * outline, set per day in calendar.js). Behind it is a dark little box with
+ * the day's picture. Opened days are left ajar, not flung open.
+ */
+
+.tile { perspective: 750px; perspective-origin: 50% 50%; }
+
+/* The box behind the door */
+.inside {
+  position: absolute;
+  inset: 0;
+  clip-path: var(--cut);
+  background:
+    radial-gradient(120% 90% at 50% 50%, #6b4630 0%, #3d2417 70%, #24140c 100%);
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+}
+.inside::after { /* shadow the door throws into the box */
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, rgba(0, 0, 0, .55), rgba(0, 0, 0, 0) 55%);
+}
+.hinge-right .inside::after { background: linear-gradient(270deg, rgba(0, 0, 0, .55), rgba(0, 0, 0, 0) 55%); }
+.hinge-top .inside::after { background: linear-gradient(180deg, rgba(0, 0, 0, .55), rgba(0, 0, 0, 0) 55%); }
+
+.inside .hint {
+  position: absolute;
+  font-size: calc(var(--cell) * .5);
+  line-height: 1;
+  filter: drop-shadow(0 3px 3px rgba(0, 0, 0, .45));
+  /* sits towards the side that opens, so it peeks out of the gap */
+  right: 6%;
+  top: 50%;
+  transform: translateY(-50%);
+}
+.hinge-right .inside .hint { right: auto; left: 6%; }
+.hinge-top .inside .hint { right: auto; left: 50%; top: auto; bottom: 6%; transform: translateX(-50%); }
+.is-big .inside .hint { font-size: calc(var(--cell) * .8); }
+.inside-num { display: none; }
+
+/* The door */
+.door {
+  position: absolute;
+  inset: 0;
+  clip-path: var(--cut);
+  overflow: hidden;
+  transform-origin: left center;
+  transform: rotateZ(var(--tilt));
+  transition: transform .7s cubic-bezier(.3, .7, .3, 1.05);
+  backface-visibility: hidden;
+}
+.hinge-right .door { transform-origin: right center; }
+.hinge-top .door { transform-origin: center top; }
+
+/* paper grain */
+.door::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+  opacity: .22;
+  mix-blend-mode: multiply;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .3 0 0 0 0 .2 0 0 0 0 .1 0 0 0 .9 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+/* the cut edge catches a little light */
+.door::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+  box-shadow: inset 0 -2px 3px rgba(0, 0, 0, .12);
+}
+/* light falling on a door that has been pulled open */
+.door .light {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity .7s;
+  background: linear-gradient(90deg, rgba(0, 0, 0, .06), rgba(255, 255, 255, .08) 70%, rgba(255, 255, 255, .12));
+}
+.hinge-right .door .light { background: linear-gradient(270deg, rgba(0, 0, 0, .06), rgba(255, 255, 255, .08) 70%, rgba(255, 255, 255, .12)); }
+.hinge-top .door .light { background: linear-gradient(180deg, rgba(0, 0, 0, .06), rgba(255, 255, 255, .08) 70%, rgba(255, 255, 255, .12)); }
+
+.door .num {
+  position: absolute;
+  left: 10px;
+  top: 6px;
+  font: 800 calc(var(--cell) * .42)/1 var(--serif);
+  color: var(--cream);
+  text-shadow: 0 2px 0 rgba(0, 0, 0, .15);
+  z-index: 1;
+}
+.is-big .door .num { font-size: calc(var(--cell) * .62); }
+.door .hint {
+  position: absolute;
+  right: 8%;
+  bottom: 8%;
+  font-size: calc(var(--cell) * .46);
+  line-height: 1;
+}
+.is-big .door .hint { font-size: calc(var(--cell) * .8); }
+.is-tall .door .hint { right: auto; left: 50%; bottom: 10%; transform: translateX(-50%); }
+.hint img { width: 1em; height: 1em; object-fit: contain; display: block; }
+
+/* Door looks */
+.look-green .door { background: var(--green); }
+.look-red .door { background: var(--red); }
+.look-cream .door { background: var(--paper); }
+.look-cream .door .num { color: var(--red); text-shadow: none; }
+.look-stripes-green .door { background: repeating-linear-gradient(135deg, var(--green) 0 14px, var(--green-light) 14px 28px); }
+.look-stripes-red .door { background: repeating-linear-gradient(135deg, var(--red) 0 14px, #d9545a 14px 28px); }
+.look-dots-green .door { background: radial-gradient(circle, rgba(255, 255, 255, .22) 3px, transparent 3.5px) 0 0 / 18px 18px, var(--green); }
+.look-dots-red .door { background: radial-gradient(circle, rgba(255, 255, 255, .25) 3px, transparent 3.5px) 0 0 / 18px 18px, var(--red); }
+.look-check .door {
+  background:
+    repeating-linear-gradient(0deg, rgba(255, 255, 255, .18) 0 10px, transparent 10px 20px),
+    repeating-linear-gradient(90deg, rgba(255, 255, 255, .18) 0 10px, transparent 10px 20px),
+    var(--red-dark);
+}
+
+/* Perforation (drawn per tile in calendar.js). */
+.perf {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+  z-index: 1;
+}
+.perf .slits path { fill: none; stroke: #2a0e05; stroke-linecap: round; }
+.look-cream .perf .slits path { stroke: #5a3218; }
+.perf .score { fill: none; stroke: rgba(255, 250, 240, .22); stroke-width: 1px; } /* the fold: a faint crease, not a cut */
+.perf .nubs { display: none; }
+.perf .nubs path { fill: #f3e8d2; stroke: rgba(120, 80, 40, .35); stroke-width: .4px; }
+
+/* Opened: the cuts are gone (the door has pulled away) and the torn
+   bridges leave ragged bits on the frame. */
+.is-past .perf .slits, .is-past .perf .score,
+.is-today.is-opening .perf .slits, .is-today.is-opening .perf .score { display: none; }
+.is-past .perf .nubs, .is-today.is-opening .perf .nubs { display: inline; }
+.is-past .door, .is-today.is-opening .door { clip-path: var(--cut-open); z-index: 2; }
+
+/* ---- States ---------------------------------------------------------- */
+
+/* Past days: door left ajar, the picture peeks out of the gap. */
+.cell:has(.is-past) { z-index: 1; }
+.is-past { filter: drop-shadow(3px 4px 3px rgba(40, 12, 4, .35)); }
+.is-past .door,
+.is-today.is-opening .door { transform: rotateY(calc(-1 * var(--ajar))) rotateX(var(--warp)) rotateZ(var(--tilt)); }
+.hinge-right.is-past .door,
+.hinge-right.is-today.is-opening .door { transform: rotateY(var(--ajar)) rotateX(var(--warp)) rotateZ(var(--tilt)); }
+.hinge-top.is-past .door,
+.hinge-top.is-today.is-opening .door { transform: rotateX(calc(1.1 * var(--ajar))) rotateY(var(--warp)) rotateZ(var(--tilt)); }
+.is-past .door .light,
+.is-today.is-opening .door .light { opacity: 1; }
+/* a darker cut edge on the free side, and a crease at the hinge */
+.is-past .door::after,
+.is-today.is-opening .door::after {
+  box-shadow: inset -2px 0 2px -1px rgba(0, 0, 0, .35), inset 3px 0 2px -1px rgba(0, 0, 0, .3);
+}
+.hinge-right.is-past .door::after,
+.hinge-right.is-today.is-opening .door::after {
+  box-shadow: inset 2px 0 2px -1px rgba(0, 0, 0, .35), inset -3px 0 2px -1px rgba(0, 0, 0, .3);
+}
+.hinge-top.is-past .door::after,
+.hinge-top.is-today.is-opening .door::after {
+  box-shadow: inset 0 -2px 2px -1px rgba(0, 0, 0, .35), inset 0 3px 2px -1px rgba(0, 0, 0, .3);
+}
+
+/* Today: closed, glowing, picture visible, inviting a tap. */
+.cell:has(.is-today) { z-index: 2; }
+.is-today { animation: glow 2.2s ease-in-out infinite; }
+.today-tag {
+  position: absolute;
+  left: 10px;
+  bottom: 8px;
+  z-index: 2;
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: var(--gold);
+  color: var(--ink);
+  font-size: .7rem;
+  font-weight: 700;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+}
+@keyframes glow {
+  0%, 100% { filter: drop-shadow(0 0 4px rgba(233, 180, 76, .9)) drop-shadow(0 0 8px rgba(233, 180, 76, .5)); }
+  50% { filter: drop-shadow(0 0 7px rgba(233, 180, 76, 1)) drop-shadow(0 0 16px rgba(233, 180, 76, .8)); }
+}
+
+/* Future days: the whole tile is blurred (number too), so nothing is spoiled. */
+.is-future { filter: blur(3.5px) saturate(.85); }
+.is-future .door .hint { filter: blur(3px); }
+.is-future .inside { visibility: hidden; }
+.is-future.nope { animation: nope .4s ease; }
+@keyframes nope {
+  20% { transform: translateX(-5px) rotate(-1.5deg); }
+  40% { transform: translateX(5px) rotate(1.5deg); }
+  60% { transform: translateX(-3px); }
+  80% { transform: translateX(3px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .door, .door .light { transition: none; }
+  .is-today, .is-future.nope { animation: none; }
+}
+
+/* ---- Footer & toast -------------------------------------------------- */
+
+.footnote {
+  margin: 22px 0 0;
+  text-align: center;
+  font: 800 1rem var(--serif);
+  color: var(--green);
+  opacity: .8;
+}
+
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: calc(22px + env(safe-area-inset-bottom));
+  max-width: calc(100vw - 32px);
+  transform: translate(-50%, 20px);
+  padding: 12px 18px;
+  border-radius: 999px;
+  background: var(--green-dark);
+  color: var(--cream);
+  font-size: .9rem;
+  text-align: center;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, .3);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .25s, transform .25s;
+  z-index: 10;
+}
+.toast.show { opacity: 1; transform: translate(-50%, 0); }

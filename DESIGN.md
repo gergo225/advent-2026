@@ -45,3 +45,43 @@ What to take from it:
 The other two screenshots (splash screen, "unlocked surprises" list) are
 not the target, but the ticket-shaped cards on the right one fit the
 paper-ticket idea and could inspire the password entry screen.
+
+## Grid rules
+
+These are fixed rules for the calendar hub.
+
+1. **The whole grid is always drawn.** All 24 tiles are on the page from
+   day one. Days before today are shown **opened** (the door has swung
+   open and the picture inside is visible). Today and every later day
+   are **closed**.
+2. **Future days don't spoil.** Every tile shows its day number. Each
+   tile also carries a small picture hinting at what's inside (e.g. a cat
+   for a cat-related page). From the **day after today** onwards that
+   picture is **blurred**, so it teases without giving anything away.
+   Today's picture is shown clearly on its closed, glowing door.
+3. **Open on today.** When the page loads it scrolls to today's tile.
+
+Behaviour that follows from these:
+
+- Tapping an opened day or today goes to that day's page (`day-NN/`).
+  Today's door swings open first.
+- Tapping a future day does not navigate; it shakes and shows a short
+  "opens on December N" note.
+- Before December 1 every tile is a future tile. After December 24 every
+  tile is opened and the page scrolls to day 24.
+- The hint pictures sit in the public page source, so they are only
+  teasers. Never put anything there that would spoil the day.
+
+## Implementation notes
+
+- `index.html` is the hub. Tiles are built by `assets/calendar.js` from the
+  per-day config in `assets/days.js` (hint picture, grid position, door
+  pattern). The hints there are placeholders until each day's page exists.
+- The grid has 4 columns of square cells. Each day lists its
+  `[column, row, width, height]`; together they must cover every cell
+  exactly once, so there are no holes.
+- **Testing a date:** add `?day=13` (pretend it is December 13) or
+  `?date=2026-12-20` to the URL to see past, today and future states on
+  any day. Without it the real date is used.
+- Fonts are self-hosted (Playfair Display, OFL) so the page has no
+  third-party requests.

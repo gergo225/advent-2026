@@ -1,0 +1,48 @@
+/*
+ * Advent calendar configuration.
+ *
+ * One entry per day. Fields:
+ *   hint    – a small picture shown on the tile that hints at what is inside
+ *             that day's page (e.g. a cat if the page is cat related).
+ *             From the day after today onwards it is shown blurred, so it
+ *             teases without spoiling. Use an emoji for now; an image path
+ *             (e.g. "assets/hints/13.png") also works.
+ *   area    – where the tile sits on the 4-column grid:
+ *             [column, row, width, height] (1-based, in grid cells).
+ *   look    – door pattern: "green", "red", "cream", "stripes-green",
+ *             "stripes-red", "dots-green", "dots-red", "check".
+ *
+ * The hints below are placeholders; swap them for the real ones as each
+ * day's page is made. Every grid cell must be covered by exactly one tile
+ * (see DESIGN.md).
+ */
+window.ADVENT = {
+  year: 2026,
+  month: 12, // December
+  days: [
+    { day: 1,  hint: "☕",  area: [1, 1, 2, 2], look: "stripes-green" },
+    { day: 2,  hint: "🧦",  area: [3, 1, 1, 1], look: "red" },
+    { day: 3,  hint: "🎵",  area: [4, 1, 1, 2], look: "cream" },
+    { day: 4,  hint: "🍪",  area: [3, 2, 1, 1], look: "dots-green" },
+    { day: 5,  hint: "🐱",  area: [1, 3, 1, 2], look: "red" },
+    { day: 6,  hint: "🎅",  area: [2, 3, 2, 1], look: "check" },
+    { day: 7,  hint: "📷",  area: [4, 3, 1, 1], look: "green" },
+    { day: 8,  hint: "🧩",  area: [2, 4, 1, 1], look: "cream" },
+    { day: 9,  hint: "🏔️", area: [3, 4, 2, 2], look: "stripes-red" },
+    { day: 10, hint: "📚",  area: [1, 5, 2, 1], look: "dots-red" },
+    { day: 11, hint: "🕯️", area: [1, 6, 1, 1], look: "green" },
+    { day: 12, hint: "🎬",  area: [2, 6, 1, 2], look: "stripes-green" },
+    { day: 13, hint: "🫖",  area: [3, 6, 2, 1], look: "red" },
+    { day: 14, hint: "⛸️", area: [1, 7, 1, 1], look: "cream" },
+    { day: 15, hint: "🍷",  area: [3, 7, 1, 2], look: "dots-green" },
+    { day: 16, hint: "✉️",  area: [4, 7, 1, 1], look: "check" },
+    { day: 17, hint: "🦌",  area: [1, 8, 2, 2], look: "green" },
+    { day: 18, hint: "🎨",  area: [4, 8, 1, 2], look: "stripes-red" },
+    { day: 19, hint: "🍰",  area: [3, 9, 1, 1], look: "cream" },
+    { day: 20, hint: "❄️",  area: [1, 10, 1, 1], look: "red" },
+    { day: 21, hint: "🗺️", area: [2, 10, 2, 2], look: "dots-red" },
+    { day: 22, hint: "🎁",  area: [4, 10, 1, 2], look: "green" },
+    { day: 23, hint: "🌟",  area: [1, 11, 1, 1], look: "stripes-green" },
+    { day: 24, hint: "🎄",  area: [1, 12, 4, 2], look: "check" },
+  ],
+};

@@ -273,14 +273,59 @@
         tile.classList.add("nope");
         showToast("Day " + d.day + " opens on December " + d.day + ". No peeking! 🤫");
       });
-    } else if (state === "today") {
+    } else {
       tile.addEventListener("click", function (e) {
-        if (reduceMotion || tile.classList.contains("is-opening")) return;
+        if (reduceMotion || diving) return;
         e.preventDefault();
-        tile.classList.add("is-opening");
-        setTimeout(function () { location.href = tile.href; }, 650);
+        diveInto(tile, state === "today");
       });
     }
+  });
+
+  // ---- Camera dive -------------------------------------------------------
+  // Opening a door: the door swings wide, then the "camera" flies into the
+  // box behind it until the box fills the screen and a light from the
+  // other side takes over. The day page picks up from that light.
+  var diving = false;
+  var card = document.querySelector(".card");
+  var portal = document.getElementById("portal");
+
+  function diveInto(tile, isToday) {
+    diving = true;
+    var delay = 0;
+    if (isToday) { tile.classList.add("is-opening"); delay = 550; }
+    setTimeout(function () {
+      tile.classList.add("is-diving");
+      var r = tile.getBoundingClientRect();
+      var c = card.getBoundingClientRect();
+      var vw = window.innerWidth, vh = window.innerHeight;
+      var cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+      var fill = Math.max(vw / r.width, vh / r.height);
+      card.style.transformOrigin = (cx - c.left) + "px " + (cy - c.top) + "px";
+      card.classList.add("diving");
+      void card.offsetWidth;
+      // 1) glide in until the box fills the screen, 2) push on through it
+      card.style.transform = "translate(" + (vw / 2 - cx) + "px," + (vh / 2 - cy) + "px) scale(" + fill * 1.15 + ")";
+      setTimeout(function () {
+        card.classList.add("diving-deep");
+        card.style.transform = "translate(" + (vw / 2 - cx) + "px," + (vh / 2 - cy) + "px) scale(" + fill * 3.2 + ")";
+        portal.classList.add("open");
+      }, 750);
+      setTimeout(function () { location.href = tile.href; }, 1350);
+    }, delay);
+  }
+
+  // Coming back with the browser's back button restores this page from
+  // cache mid-dive; put everything back.
+  window.addEventListener("pageshow", function (e) {
+    if (!e.persisted) return;
+    diving = false;
+    card.classList.remove("diving", "diving-deep");
+    card.style.transform = "";
+    portal.classList.remove("open");
+    grid.querySelectorAll(".is-diving, .is-opening").forEach(function (t) {
+      t.classList.remove("is-diving", "is-opening");
+    });
   });
 
   reshape();

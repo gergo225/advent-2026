@@ -362,3 +362,37 @@ body {
   z-index: 10;
 }
 .toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+/* ---- Camera dive into a door ------------------------------------------ */
+
+.card.diving {
+  transition: transform .75s cubic-bezier(.55, 0, .35, 1);
+  will-change: transform;
+}
+.card.diving-deep { transition: transform .6s cubic-bezier(.6, 0, .9, .4); }
+body:has(.card.diving) { overflow: hidden; }
+
+/* the door swings wide as the camera arrives */
+.tile.is-diving { z-index: 5; }
+.tile.is-diving .door { transition: transform .75s cubic-bezier(.3, .6, .3, 1) !important; }
+.tile.is-diving .door { transform: rotateY(-118deg) rotateZ(var(--tilt)) !important; }
+.hinge-right.is-diving .door { transform: rotateY(118deg) rotateZ(var(--tilt)) !important; }
+.hinge-top.is-diving .door { transform: rotateX(118deg) rotateZ(var(--tilt)) !important; }
+.tile.is-diving .inside .hint { transition: opacity .4s; opacity: 0; }
+
+/* light from the world inside the box */
+.portal {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(circle at 50% 50%, #fff8e6 0%, #fbe7b6 25%, #3d2417 75%);
+  background-size: 100% 100%;
+  transition: opacity .55s ease-in;
+}
+.portal.open { opacity: 1; }
+/* keep the dive cheap: no filters or grain while the camera moves */
+.card.diving .tile:not(.is-diving) { filter: none; animation: none; }
+.card.diving .tile.is-future { opacity: .9; }
+.card.diving .door::before { display: none; }

@@ -405,7 +405,7 @@ body:has(.card.diving) { overflow: hidden; }
   z-index: 20;
   pointer-events: none;
   opacity: 0;
-  background: radial-gradient(circle at 50% 50%, #fff8e6 0%, #fbe7b6 25%, #3d2417 75%);
+  background: radial-gradient(ellipse at 50% 50%, #fff8e6 0%, #fbe7b6 25%, #3d2417 75%);
   background-size: 100% 100%;
   transition: opacity .9s ease-in;
 }
@@ -413,3 +413,18 @@ body:has(.card.diving) { overflow: hidden; }
 /* keep the dive cheap: no filters or grain while the camera moves */
 .card.diving .tile:not(.is-diving):not(.is-future) { filter: none; animation: none; }
 .card.diving .door::before { display: none; }
+
+/* While diving, the light grows from the exact middle of the box, so it
+   lines up with the light the day page opens from (no off-centre glow). */
+.inside::after { transition: opacity .8s; }
+.card.diving .is-diving .inside::after { opacity: 0; }
+.inside::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  opacity: 0;
+  background: radial-gradient(ellipse at 50% 50%, #fff8e6 0%, #fbe7b6 25%, rgba(61, 36, 23, 0) 75%);
+  transition: opacity 1.2s ease-in .3s;
+}
+.card.diving .is-diving .inside::before { opacity: .9; }

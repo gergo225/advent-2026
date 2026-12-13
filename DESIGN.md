@@ -97,3 +97,19 @@ Behaviour that follows from these:
   any day. Without it the real date is used.
 - Fonts are self-hosted (Playfair Display, OFL) so the page has no
   third-party requests.
+
+## Opening a day
+
+- Tapping an opened day or today plays a **camera dive**: the door swings
+  wide, the view flies into the little box behind it until the box fills
+  the screen, and a warm light from inside takes over. It is unhurried:
+  first the door visibly swings open, past 90° so its plain cardboard
+  back shows, and only then does the camera start moving (about three
+  seconds in all). The day page then
+  opens up out of that same light, so it feels like entering a new world
+  inside the card.
+- With "reduce motion" turned on, the tap just goes straight to the page.
+- **Day pages** live in `day-01/` … `day-24/` and share `assets/day.css`.
+  For now each is a placeholder that only shows its day number (plus a
+  small "‹ Calendar" link back). They are not locked yet; the password
+  lock comes when real content is added.

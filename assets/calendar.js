@@ -261,7 +261,13 @@
     perf.setAttribute("class", "perf");
     perf.setAttribute("aria-hidden", "true");
     tile.appendChild(perf);
-    tile.appendChild(door);
+    var flap = document.createElement("span");
+    flap.className = "flap";
+    var back = document.createElement("span");
+    back.className = "door-back";
+    flap.appendChild(door);
+    flap.appendChild(back);
+    tile.appendChild(flap);
     li.appendChild(tile);
     grid.appendChild(li);
     shapes.push([tile, d.day * 31 + 11, hinge]);
@@ -273,14 +279,63 @@
         tile.classList.add("nope");
         showToast("Day " + d.day + " opens on December " + d.day + ". No peeking! 🤫");
       });
-    } else if (state === "today") {
+    } else {
       tile.addEventListener("click", function (e) {
-        if (reduceMotion || tile.classList.contains("is-opening")) return;
+        if (reduceMotion || diving) return;
         e.preventDefault();
-        tile.classList.add("is-opening");
-        setTimeout(function () { location.href = tile.href; }, 650);
+        diveInto(tile);
       });
     }
+  });
+
+  // ---- Camera dive -------------------------------------------------------
+  // Opening a door: the door swings wide, then the "camera" flies into the
+  // box behind it until the box fills the screen and a light from the
+  // other side takes over. The day page picks up from that light.
+  var diving = false;
+  var card = document.querySelector(".card");
+  var portal = document.getElementById("portal");
+
+  var DOOR_MS = 1200;   // the door swings wide open (to ~120°)
+  var ZOOM_AT = 850;    // zoom starts once the door is past 90°
+  var GLIDE_MS = 1400;  // camera glides in until the box fills the screen
+  var PUSH_MS = 1000;   // then pushes on through it, into the light
+
+  function diveInto(tile) {
+    diving = true;
+    tile.classList.add("is-opening", "is-diving");
+
+    setTimeout(function () {
+      var r = tile.getBoundingClientRect();
+      var c = card.getBoundingClientRect();
+      var vw = window.innerWidth, vh = window.innerHeight;
+      var cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+      var fill = Math.max(vw / r.width, vh / r.height);
+      var move = "translate(" + (vw / 2 - cx) + "px," + (vh / 2 - cy) + "px) ";
+      card.style.transformOrigin = (cx - c.left) + "px " + (cy - c.top) + "px";
+      card.classList.add("diving");
+      void card.offsetWidth;
+      card.style.transform = move + "scale(" + fill * 1.1 + ")";
+      setTimeout(function () {
+        card.classList.add("diving-deep");
+        card.style.transform = move + "scale(" + fill * 3 + ")";
+        portal.classList.add("open");
+      }, GLIDE_MS - 150);
+      setTimeout(function () { location.href = tile.href; }, GLIDE_MS - 150 + PUSH_MS);
+    }, ZOOM_AT);
+  }
+
+  // Coming back with the browser's back button restores this page from
+  // cache mid-dive; put everything back.
+  window.addEventListener("pageshow", function (e) {
+    if (!e.persisted) return;
+    diving = false;
+    card.classList.remove("diving", "diving-deep");
+    card.style.transform = "";
+    portal.classList.remove("open");
+    grid.querySelectorAll(".is-diving, .is-opening").forEach(function (t) {
+      t.classList.remove("is-diving", "is-opening");
+    });
   });
 
   reshape();

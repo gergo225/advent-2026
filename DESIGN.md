@@ -102,7 +102,10 @@ Behaviour that follows from these:
 
 - Tapping an opened day or today plays a **camera dive**: the door swings
   wide, the view flies into the little box behind it until the box fills
-  the screen, and a warm light from inside takes over. The day page then
+  the screen, and a warm light from inside takes over. It is unhurried:
+  first the door visibly swings open, past 90° so its plain cardboard
+  back shows, and only then does the camera start moving (about three
+  seconds in all). The day page then
   opens up out of that same light, so it feels like entering a new world
   inside the card.
 - With "reduce motion" turned on, the tap just goes straight to the page.

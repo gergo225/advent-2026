@@ -161,18 +161,33 @@ body {
 .inside-num { display: none; }
 
 /* The door */
-.door {
+/* .flap is what swings on the hinge; .door is its printed front and
+   .door-back the plain cardboard back you see once it opens past 90°. */
+.flap {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+  transform-origin: left center;
+  transform: rotateZ(var(--tilt));
+  transition: transform .7s cubic-bezier(.3, .7, .3, 1.05);
+}
+.hinge-right .flap { transform-origin: right center; }
+.hinge-top .flap { transform-origin: center top; }
+.door, .door-back {
   position: absolute;
   inset: 0;
   clip-path: var(--cut);
   overflow: hidden;
-  transform-origin: left center;
-  transform: rotateZ(var(--tilt));
-  transition: transform .7s cubic-bezier(.3, .7, .3, 1.05);
   backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
 }
-.hinge-right .door { transform-origin: right center; }
-.hinge-top .door { transform-origin: center top; }
+.door-back {
+  transform: rotateY(180deg);
+  background:
+    linear-gradient(90deg, rgba(0, 0, 0, .18), rgba(0, 0, 0, 0) 40%),
+    #d8cab0;
+}
+.hinge-top .door-back { transform: rotateX(180deg); background: linear-gradient(180deg, rgba(0, 0, 0, .18), rgba(0, 0, 0, 0) 40%), #d8cab0; }
 
 /* paper grain */
 .door::before {
@@ -265,19 +280,21 @@ body {
 .is-past .perf .slits, .is-past .perf .score,
 .is-today.is-opening .perf .slits, .is-today.is-opening .perf .score { display: none; }
 .is-past .perf .nubs, .is-today.is-opening .perf .nubs { display: inline; }
-.is-past .door, .is-today.is-opening .door { clip-path: var(--cut-open); z-index: 2; }
+.is-past .door, .is-today.is-opening .door,
+.is-past .door-back, .is-today.is-opening .door-back { clip-path: var(--cut-open); }
+.is-past .flap, .is-today.is-opening .flap { z-index: 2; }
 
 /* ---- States ---------------------------------------------------------- */
 
 /* Past days: door left ajar, the picture peeks out of the gap. */
 .cell:has(.is-past) { z-index: 1; }
 .is-past { filter: drop-shadow(3px 4px 3px rgba(40, 12, 4, .35)); }
-.is-past .door,
-.is-today.is-opening .door { transform: rotateY(calc(-1 * var(--ajar))) rotateX(var(--warp)) rotateZ(var(--tilt)); }
-.hinge-right.is-past .door,
-.hinge-right.is-today.is-opening .door { transform: rotateY(var(--ajar)) rotateX(var(--warp)) rotateZ(var(--tilt)); }
-.hinge-top.is-past .door,
-.hinge-top.is-today.is-opening .door { transform: rotateX(calc(1.1 * var(--ajar))) rotateY(var(--warp)) rotateZ(var(--tilt)); }
+.is-past .flap,
+.is-today.is-opening .flap { transform: rotateY(calc(-1 * var(--ajar))) rotateX(var(--warp)) rotateZ(var(--tilt)); }
+.hinge-right.is-past .flap,
+.hinge-right.is-today.is-opening .flap { transform: rotateY(var(--ajar)) rotateX(var(--warp)) rotateZ(var(--tilt)); }
+.hinge-top.is-past .flap,
+.hinge-top.is-today.is-opening .flap { transform: rotateX(calc(1.1 * var(--ajar))) rotateY(var(--warp)) rotateZ(var(--tilt)); }
 .is-past .door .light,
 .is-today.is-opening .door .light { opacity: 1; }
 /* a darker cut edge on the free side, and a crease at the hinge */
@@ -329,7 +346,7 @@ body {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .door, .door .light { transition: none; }
+  .flap, .door .light { transition: none; }
   .is-today, .is-future.nope { animation: none; }
 }
 
@@ -366,19 +383,20 @@ body {
 /* ---- Camera dive into a door ------------------------------------------ */
 
 .card.diving {
-  transition: transform .75s cubic-bezier(.55, 0, .35, 1);
+  transition: transform 1.4s cubic-bezier(.45, 0, .25, 1);
   will-change: transform;
 }
-.card.diving-deep { transition: transform .6s cubic-bezier(.6, 0, .9, .4); }
+.card.diving-deep { transition: transform 1s cubic-bezier(.5, 0, .75, .3); }
 body:has(.card.diving) { overflow: hidden; }
 
 /* the door swings wide as the camera arrives */
 .tile.is-diving { z-index: 5; }
-.tile.is-diving .door { transition: transform .75s cubic-bezier(.3, .6, .3, 1) !important; }
-.tile.is-diving .door { transform: rotateY(-118deg) rotateZ(var(--tilt)) !important; }
-.hinge-right.is-diving .door { transform: rotateY(118deg) rotateZ(var(--tilt)) !important; }
-.hinge-top.is-diving .door { transform: rotateX(118deg) rotateZ(var(--tilt)) !important; }
-.tile.is-diving .inside .hint { transition: opacity .4s; opacity: 0; }
+.cell:has(.is-diving) { z-index: 6; }
+.tile.is-diving .flap { transition: transform 1.2s cubic-bezier(.35, .05, .25, 1) !important; }
+.tile.is-diving .flap { transform: rotateY(-118deg) rotateZ(var(--tilt)) !important; }
+.hinge-right.is-diving .flap { transform: rotateY(118deg) rotateZ(var(--tilt)) !important; }
+.hinge-top.is-diving .flap { transform: rotateX(118deg) rotateZ(var(--tilt)) !important; }
+.card.diving .tile.is-diving .inside .hint { transition: opacity .8s; opacity: 0; }
 
 /* light from the world inside the box */
 .portal {
@@ -389,10 +407,9 @@ body:has(.card.diving) { overflow: hidden; }
   opacity: 0;
   background: radial-gradient(circle at 50% 50%, #fff8e6 0%, #fbe7b6 25%, #3d2417 75%);
   background-size: 100% 100%;
-  transition: opacity .55s ease-in;
+  transition: opacity .9s ease-in;
 }
 .portal.open { opacity: 1; }
 /* keep the dive cheap: no filters or grain while the camera moves */
-.card.diving .tile:not(.is-diving) { filter: none; animation: none; }
-.card.diving .tile.is-future { opacity: .9; }
+.card.diving .tile:not(.is-diving):not(.is-future) { filter: none; animation: none; }
 .card.diving .door::before { display: none; }

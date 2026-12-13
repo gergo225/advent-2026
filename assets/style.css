@@ -182,6 +182,7 @@ body {
   -webkit-backface-visibility: hidden;
 }
 .door-back {
+  display: none;
   transform: rotateY(180deg);
   background:
     linear-gradient(90deg, rgba(0, 0, 0, .18), rgba(0, 0, 0, 0) 40%),
@@ -313,7 +314,20 @@ body {
 
 /* Today: closed, glowing, picture visible, inviting a tap. */
 .cell:has(.is-today) { z-index: 2; }
-.is-today { animation: glow 2.2s ease-in-out infinite; }
+.is-today { filter: drop-shadow(0 0 4px rgba(233, 180, 76, .9)); }
+/* The pulse is a pre-blurred glow behind the tile that only fades in and
+   out (opacity), so the browser never has to repaint the tile for it. */
+.cell:has(.is-today)::before {
+  content: "";
+  position: absolute;
+  inset: -2px;
+  border-radius: 10px;
+  box-shadow: 0 0 14px 6px rgba(233, 180, 76, .85);
+  opacity: .35;
+  will-change: opacity;
+  animation: glow 2.2s ease-in-out infinite;
+  pointer-events: none;
+}
 .today-tag {
   position: absolute;
   left: 10px;
@@ -329,8 +343,8 @@ body {
   text-transform: uppercase;
 }
 @keyframes glow {
-  0%, 100% { filter: drop-shadow(0 0 4px rgba(233, 180, 76, .9)) drop-shadow(0 0 8px rgba(233, 180, 76, .5)); }
-  50% { filter: drop-shadow(0 0 7px rgba(233, 180, 76, 1)) drop-shadow(0 0 16px rgba(233, 180, 76, .8)); }
+  0%, 100% { opacity: .35; }
+  50% { opacity: 1; }
 }
 
 /* Future days: the whole tile is blurred (number too), so nothing is spoiled. */
@@ -382,23 +396,18 @@ body {
 
 /* ---- Camera dive into a door ------------------------------------------ */
 
-.card.diving {
-  transition: transform 1.4s cubic-bezier(.45, 0, .25, 1);
-  will-change: transform;
-}
-.card.diving-deep { transition: transform 1s cubic-bezier(.5, 0, .75, .3); }
-/* The zoomed card is far bigger than the screen. Clip it, or mobile
-   browsers grow the layout viewport and the light overlay drifts off-centre. */
-html:has(.card.diving), body:has(.card.diving) { overflow: clip; overflow: hidden; }
-
 /* the door swings wide as the camera arrives */
 .tile.is-diving { z-index: 5; }
+/* only the door being opened needs a 3D back side (keeps layers few) */
+.flap { transform-style: flat; }
+.is-diving .flap { transform-style: preserve-3d; }
+.is-diving .door-back { display: block; }
 .cell:has(.is-diving) { z-index: 6; }
 .tile.is-diving .flap { transition: transform 1.2s cubic-bezier(.35, .05, .25, 1) !important; }
 .tile.is-diving .flap { transform: rotateY(-118deg) rotateZ(var(--tilt)) !important; }
 .hinge-right.is-diving .flap { transform: rotateY(118deg) rotateZ(var(--tilt)) !important; }
 .hinge-top.is-diving .flap { transform: rotateX(118deg) rotateZ(var(--tilt)) !important; }
-.card.diving .tile.is-diving .inside .hint { transition: opacity .8s; opacity: 0; }
+.is-diving .inside .hint { transition: opacity .6s .5s; opacity: 0; }
 
 /* light from the world inside the box */
 .portal {
@@ -416,21 +425,41 @@ html:has(.card.diving), body:has(.card.diving) { overflow: clip; overflow: hidde
   transition: opacity .9s ease-in;
 }
 .portal.open { opacity: 1; }
-/* keep the dive cheap: no filters or grain while the camera moves */
-.card.diving .tile:not(.is-diving):not(.is-future) { filter: none; animation: none; }
-.card.diving .door::before { display: none; }
+/* Smooth zoom: the card becomes its own GPU layer as soon as a door is
+   tapped (before the camera moves), and everything that fades during the
+   dive gets its own layer too. The zoom then only moves already-drawn
+   layers instead of repainting the whole grid every frame. */
+.card.dive-ready { position: fixed; margin: 0; will-change: transform; }
+.is-diving .inside::after,
+.is-diving .inside .hint,
+.is-diving .door .light { will-change: opacity; }
+.card.dive-ready .cell:has(.is-today)::before { animation: none; }
 
 /* While diving, the light grows from the exact middle of the box, so it
    lines up with the light the day page opens from (no off-centre glow). */
 .inside::after { transition: opacity .8s; }
-.card.diving .is-diving .inside::after { opacity: 0; }
-.inside::before {
+.is-diving .inside::after { transition: opacity .6s .5s; opacity: 0; }
+
+
+/* The lens: a copy of the box's inside that the camera flies into, so the
+   grid itself never has to be scaled up enormously. */
+.lens {
+  position: fixed;
+  z-index: 15;
+  display: none;
+  pointer-events: none;
+  will-change: transform;
+  background: radial-gradient(120% 90% at 50% 50%, #6b4630 0%, #3d2417 70%, #24140c 100%);
+}
+.lens.on { display: block; animation: lens-in .5s ease .45s both; }
+.lens::before {
   content: "";
   position: absolute;
   inset: 0;
-  z-index: 1;
   opacity: 0;
+  will-change: opacity;
   background: radial-gradient(ellipse at 50% 50%, #fff8e6 0%, #fbe7b6 25%, rgba(61, 36, 23, 0) 75%);
-  transition: opacity 1.2s ease-in .3s;
+  animation: lens-light 1.3s ease-in .8s both;
 }
-.card.diving .is-diving .inside::before { opacity: .9; }
+@keyframes lens-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes lens-light { from { opacity: 0; } to { opacity: .9; } }

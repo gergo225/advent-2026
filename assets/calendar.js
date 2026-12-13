@@ -296,13 +296,35 @@
   var card = document.querySelector(".card");
   var portal = document.getElementById("portal");
 
-  var DOOR_MS = 1200;   // the door swings wide open (to ~120°)
-  var ZOOM_AT = 850;    // zoom starts once the door is past 90°
+  var ZOOM_AT = 850;    // zoom starts once the door is past 90° (door swing: 1.2s)
   var GLIDE_MS = 1400;  // camera glides in until the box fills the screen
   var PUSH_MS = 1000;   // then pushes on through it, into the light
+  // The calendar itself is only ever scaled up to CARD_MAX. Scaling the whole
+  // grid (dozens of layers) much further makes phones redraw huge textures
+  // every frame. Past that, a single light-weight copy of the box (".lens")
+  // carries the camera the rest of the way; it moves in lockstep with the
+  // card, so the two can't be told apart.
+  var CARD_MAX = 3;
+  var lens = document.getElementById("lens");
+
+  function easeInOut(t) { return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; }
+  function easeIn(t) { return t * t * t; }
+  // Follows s exactly at first, then eases off smoothly towards CARD_MAX.
+  function softCap(s) {
+    var k = CARD_MAX * 0.6;
+    if (s <= k) return s;
+    var room = CARD_MAX - k;
+    return k + room * (1 - Math.exp(-(s - k) / room));
+  }
 
   function diveInto(tile) {
     diving = true;
+    // Lift the card out of the page flow (fixed, same spot on screen) so
+    // zooming it never changes the page size and nothing else repaints.
+    var cr = card.getBoundingClientRect();
+    card.style.top = cr.top + "px";
+    card.style.left = cr.left + "px";
+    card.classList.add("dive-ready");
     tile.classList.add("is-opening", "is-diving");
 
     setTimeout(function () {
@@ -310,18 +332,35 @@
       var c = card.getBoundingClientRect();
       var vw = window.innerWidth, vh = window.innerHeight;
       var cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+      var dx = vw / 2 - cx, dy = vh / 2 - cy;
       var fill = Math.max(vw / r.width, vh / r.height);
-      var move = "translate(" + (vw / 2 - cx) + "px," + (vh / 2 - cy) + "px) ";
+      var glideTo = fill * 1.1, pushTo = fill * 3;
+
       card.style.transformOrigin = (cx - c.left) + "px " + (cy - c.top) + "px";
-      card.classList.add("diving");
-      void card.offsetWidth;
-      card.style.transform = move + "scale(" + fill * 1.1 + ")";
-      setTimeout(function () {
-        card.classList.add("diving-deep");
-        card.style.transform = move + "scale(" + fill * 3 + ")";
-        portal.classList.add("open");
-      }, GLIDE_MS - 150);
-      setTimeout(function () { location.href = tile.href; }, GLIDE_MS - 150 + PUSH_MS);
+      lens.style.cssText = "left:" + r.left + "px;top:" + r.top + "px;width:" + r.width + "px;height:" + r.height + "px;" +
+        "clip-path:" + getComputedStyle(tile).getPropertyValue("--cut-open");
+      lens.classList.add("on");
+
+      var start = performance.now();
+      var portalShown = false;
+      function frame(now) {
+        var t = now - start, p, s;
+        if (t < GLIDE_MS) {
+          p = easeInOut(t / GLIDE_MS);
+          s = 1 + (glideTo - 1) * p;
+        } else {
+          p = 1;
+          var q = Math.min(1, (t - GLIDE_MS) / PUSH_MS);
+          s = glideTo + (pushTo - glideTo) * easeIn(q);
+          if (!portalShown) { portal.classList.add("open"); portalShown = true; }
+        }
+        var move = "translate(" + (dx * p).toFixed(2) + "px," + (dy * p).toFixed(2) + "px) ";
+        card.style.transform = move + "scale(" + softCap(s).toFixed(4) + ")";
+        lens.style.transform = move + "scale(" + s.toFixed(4) + ")";
+        if (t < GLIDE_MS + PUSH_MS) requestAnimationFrame(frame);
+        else location.href = tile.href;
+      }
+      requestAnimationFrame(frame);
     }, ZOOM_AT);
   }
 
@@ -330,8 +369,10 @@
   window.addEventListener("pageshow", function (e) {
     if (!e.persisted) return;
     diving = false;
-    card.classList.remove("diving", "diving-deep");
-    card.style.transform = "";
+    card.classList.remove("dive-ready");
+    card.style.transform = card.style.top = card.style.left = "";
+    lens.classList.remove("on");
+    lens.style.cssText = "";
     portal.classList.remove("open");
     grid.querySelectorAll(".is-diving, .is-opening").forEach(function (t) {
       t.classList.remove("is-diving", "is-opening");

@@ -113,3 +113,9 @@ Behaviour that follows from these:
   For now each is a placeholder that only shows its day number (plus a
   small "‹ Calendar" link back). They are not locked yet; the password
   lock comes when real content is added.
+- **Performance rule for the dive:** nothing may repaint while the camera
+  moves. The card is lifted out of the page flow (fixed) and becomes a GPU
+  layer on tap; it is only scaled up to about 3×, and a single lightweight
+  copy of the box (the "lens") carries the zoom the rest of the way in
+  lockstep. Anything that fades during the dive animates opacity on its own
+  layer, and the "today" glow pulses with opacity, not an animated filter.

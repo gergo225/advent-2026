@@ -73,51 +73,132 @@
     };
   }
 
-  // A die-cut outline: a not-quite-rectangle with slightly wobbly edges.
-  // Jitter is in pixels-ish terms, so it is scaled by the tile's size.
-  function cutOutline(rand, w, h) {
-    var jx = 1.6 / w, jy = 1.6 / h; // ~1.6% of a cell, in tile percentages
+  // A die-cut door, in real pixels so the perforation has a natural scale.
+  // Returns the outline split into its four sides (top, right, bottom, left),
+  // each a list of points, wobbly and never a perfect rectangle.
+  function cutSides(rand, w, h) {
     function j(k) { return (rand() - 0.5) * 2 * k; }
-    var pts = [];
-    var steps = 5;
-    var corners = [[0, 0], [100, 0], [100, 100], [0, 100]];
-    for (var c = 0; c < 4; c++) {
-      var p0 = corners[c], p1 = corners[(c + 1) % 4];
-      for (var i = 0; i < steps; i++) {
-        var t = i / steps;
-        var x = p0[0] + (p1[0] - p0[0]) * t;
-        var y = p0[1] + (p1[1] - p0[1]) * t;
-        if (i === 0) { // corner: nudge inwards a little more
-          x += (x === 0 ? 1 : -1) * Math.abs(j(jx * 1.6));
-          y += (y === 0 ? 1 : -1) * Math.abs(j(jy * 1.6));
-        } else if (p0[1] === p1[1]) {
-          y += j(jy * 0.8) + (y === 0 ? jy * 0.9 : -jy * 0.9);
-        } else {
-          x += j(jx * 0.8) + (x === 0 ? jx * 0.9 : -jx * 0.9);
-        }
-        pts.push([+x.toFixed(2), +y.toFixed(2)]);
+    var inset = 1.5;
+    var c = [ // corners, nudged a little
+      [inset + Math.abs(j(2.2)), inset + Math.abs(j(2.2))],
+      [w - inset - Math.abs(j(2.2)), inset + Math.abs(j(2.2))],
+      [w - inset - Math.abs(j(2.2)), h - inset - Math.abs(j(2.2))],
+      [inset + Math.abs(j(2.2)), h - inset - Math.abs(j(2.2))],
+    ];
+    var sides = [];
+    for (var s = 0; s < 4; s++) {
+      var p0 = c[s], p1 = c[(s + 1) % 4];
+      var len = Math.hypot(p1[0] - p0[0], p1[1] - p0[1]);
+      var n = Math.max(2, Math.round(len / 28));
+      var nx = (p1[1] - p0[1]) / len, ny = -(p1[0] - p0[0]) / len; // outward normal
+      var pts = [p0];
+      for (var i = 1; i < n; i++) {
+        var t = i / n + j(0.25 / n), off = j(1.1);
+        pts.push([p0[0] + (p1[0] - p0[0]) * t + nx * off, p0[1] + (p1[1] - p0[1]) * t + ny * off]);
       }
+      pts.push(p1);
+      sides.push(pts);
     }
-    return pts;
+    return sides;
   }
 
-  // The perforated cut line: short cuts with tiny uncut paper bridges in
-  // between, which tear when the door is opened.
+  // Point and outward normal at distance d along a polyline.
+  function along(pts, d) {
+    for (var i = 1; i < pts.length; i++) {
+      var a = pts[i - 1], b = pts[i];
+      var l = Math.hypot(b[0] - a[0], b[1] - a[1]);
+      if (d <= l || i === pts.length - 1) {
+        var t = Math.min(1, d / l);
+        return { x: a[0] + (b[0] - a[0]) * t, y: a[1] + (b[1] - a[1]) * t, nx: (b[1] - a[1]) / l, ny: -(b[0] - a[0]) / l };
+      }
+      d -= l;
+    }
+  }
+  function lengthOf(pts) {
+    var l = 0;
+    for (var i = 1; i < pts.length; i++) l += Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]);
+    return l;
+  }
+
+  var HINGE_SIDE = { top: 0, right: 1, left: 3 };
   var SVG = "http://www.w3.org/2000/svg";
-  function perforation(outline) {
-    var svg = document.createElementNS(SVG, "svg");
-    svg.setAttribute("class", "perf");
-    svg.setAttribute("viewBox", "0 0 100 100");
-    svg.setAttribute("preserveAspectRatio", "none");
-    svg.setAttribute("aria-hidden", "true");
-    var poly = document.createElementNS(SVG, "polygon");
-    poly.setAttribute("points", outline.map(function (p) { return p.join(","); }).join(" "));
-    poly.setAttribute("vector-effect", "non-scaling-stroke");
-    svg.appendChild(poly);
-    return svg;
+  function f(n) { return n.toFixed(1); }
+
+  // Shapes one tile: the hole, the door (closed and torn-open outlines), and
+  // the perforation. Only the three sides that open are perforated: short
+  // uneven cuts with little paper bridges between them. The hinge side is a
+  // fold, so it only gets a faint score line. When the door is opened the
+  // bridges tear: some fibres stay on the door's edge, some on the frame.
+  function shapeTile(tile, seed, hinge) {
+    var w = tile.offsetWidth, h = tile.offsetHeight;
+    if (!w || !h) return;
+    var rand = rng(seed);
+    var sides = cutSides(rand, w, h);
+    var hingeSide = HINGE_SIDE[hinge];
+
+    var closed = [], opened = [], slits = [], score = "", nubs = [];
+    sides.forEach(function (pts, s) {
+      var L = lengthOf(pts);
+      if (s === hingeSide) {
+        pts.forEach(function (p, i) { closed.push(p); opened.push(p); });
+        score = "M" + pts.map(function (p) { return f(p[0]) + " " + f(p[1]); }).join(" L");
+        return;
+      }
+      closed.push(pts[0]);
+      opened.push(pts[0]);
+      var d = 1.5 + rand() * 4;
+      while (d < L - 2) {
+        var cut = 4 + rand() * 7 + (rand() < 0.15 ? 5 : 0); // the odd longer cut
+        var end = Math.min(L - 0.5, d + cut);
+        // slit, slightly wavy and of uneven width
+        var p = along(pts, d), q = along(pts, (d + end) / 2), r = along(pts, end);
+        var wob = (rand() - 0.5) * 0.9;
+        slits.push('<path d="M' + f(p.x) + " " + f(p.y) + " Q" + f(q.x + q.nx * wob) + " " + f(q.y + q.ny * wob) +
+          " " + f(r.x) + " " + f(r.y) + '" stroke-width="' + (0.8 + rand() * 0.8).toFixed(2) +
+          '" stroke-opacity="' + (0.55 + rand() * 0.4).toFixed(2) + '"/>');
+        var bridge = 1.2 + rand() * 1.8;
+        if (end + bridge >= L - 0.5) break;
+        // where the bridge was, the paper tore: fibres on the door or on the frame
+        var b0 = along(pts, end), bc = along(pts, end + bridge / 2), b1 = along(pts, end + bridge);
+        var size = 0.6 + rand() * 1.3, roll = rand();
+        opened.push([b0.x, b0.y]);
+        if (roll < 0.55) { // a ragged tooth sticks out of the door
+          var t1 = along(pts, end + bridge * (0.2 + rand() * 0.25)), t2 = along(pts, end + bridge * (0.55 + rand() * 0.3));
+          var h1 = size * (0.5 + rand() * 0.6), h2 = size * (0.5 + rand() * 0.6);
+          opened.push([t1.x + t1.nx * h1, t1.y + t1.ny * h1]);
+          opened.push([t2.x + t2.nx * h2, t2.y + t2.ny * h2]);
+        } else { // a notch in the door; the torn bit stayed on the frame
+          opened.push([bc.x - bc.nx * size * 0.8, bc.y - bc.ny * size * 0.8]);
+          var n1 = along(pts, end + bridge * (0.2 + rand() * 0.25)), n2 = along(pts, end + bridge * (0.55 + rand() * 0.3));
+          var k1 = size * (0.6 + rand() * 0.7), k2 = size * (0.6 + rand() * 0.7);
+          nubs.push('<path d="M' + f(b0.x) + " " + f(b0.y) + " L" + f(n1.x - n1.nx * k1) + " " + f(n1.y - n1.ny * k1) +
+            " L" + f(n2.x - n2.nx * k2) + " " + f(n2.y - n2.ny * k2) + " L" + f(b1.x) + " " + f(b1.y) + 'Z"/>');
+        }
+        opened.push([b1.x, b1.y]);
+        d = end + bridge;
+      }
+    });
+
+    function poly(list) {
+      return "polygon(" + list.map(function (p) { return f(p[0]) + "px " + f(p[1]) + "px"; }).join(", ") + ")";
+    }
+    tile.style.setProperty("--cut", poly(closed));
+    tile.style.setProperty("--cut-open", poly(opened));
+
+    var svg = tile.querySelector(".perf");
+    svg.setAttribute("viewBox", "0 0 " + w + " " + h);
+    svg.innerHTML =
+      '<path class="score" d="' + score + '"/>' +
+      '<g class="slits">' + slits.join("") + "</g>" +
+      '<g class="nubs">' + nubs.join("") + "</g>";
   }
 
   var HINGES = ["left", "left", "right", "top", "left", "right"];
+
+  var shapes = [];
+  function reshape() {
+    shapes.forEach(function (t) { shapeTile(t[0], t[1], t[2]); });
+  }
 
   cfg.days.forEach(function (d) {
     var state = stateOf(d.day);
@@ -136,10 +217,6 @@
     var tile = document.createElement(state === "future" ? "button" : "a");
     tile.className = "tile is-" + state + " look-" + d.look + " hinge-" + hinge;
     tile.dataset.day = d.day;
-    var outline = cutOutline(rand, a[2], a[3]);
-    tile.style.setProperty("--cut", "polygon(" + outline.map(function (p) {
-      return p[0] + "% " + p[1] + "%";
-    }).join(", ") + ")");
     // How far this door was left open, and how it warped: a bit different each time.
     tile.style.setProperty("--ajar", (26 + rand() * 12).toFixed(1) + "deg");
     tile.style.setProperty("--warp", ((rand() - 0.5) * 3).toFixed(2) + "deg");
@@ -180,10 +257,14 @@
     }
 
     tile.appendChild(inside);
-    tile.appendChild(perforation(outline));
+    var perf = document.createElementNS(SVG, "svg");
+    perf.setAttribute("class", "perf");
+    perf.setAttribute("aria-hidden", "true");
+    tile.appendChild(perf);
     tile.appendChild(door);
     li.appendChild(tile);
     grid.appendChild(li);
+    shapes.push([tile, d.day * 31 + 11, hinge]);
 
     if (state === "future") {
       tile.addEventListener("click", function () {
@@ -201,6 +282,13 @@
       });
     }
   });
+
+  reshape();
+  var lastWidth = grid.offsetWidth;
+  window.addEventListener("resize", function () {
+    if (grid.offsetWidth !== lastWidth) { lastWidth = grid.offsetWidth; reshape(); }
+  });
+  if (document.fonts) document.fonts.ready.then(reshape);
 
   // ---- Toast -----------------------------------------------------------
   var toastTimer;

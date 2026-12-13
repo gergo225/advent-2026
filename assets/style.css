@@ -244,7 +244,7 @@ body {
     var(--red-dark);
 }
 
-/* Perforation along the cut: dark cuts with tiny paper bridges between. */
+/* Perforation (drawn per tile in calendar.js). */
 .perf {
   position: absolute;
   inset: 0;
@@ -254,25 +254,18 @@ body {
   pointer-events: none;
   z-index: 1;
 }
-.perf polygon {
-  fill: none;
-  stroke: rgba(30, 10, 4, .75);
-  stroke-width: 1.4px;
-  stroke-dasharray: 7px 2.5px;
-  stroke-linejoin: round;
-}
-.look-cream .perf polygon { stroke: rgba(90, 50, 25, .6); }
-/* When opened, the bridges have torn: little ragged paper nubs on the frame. */
-.is-past .perf polygon,
-.is-today.is-opening .perf polygon {
-  stroke: rgba(247, 238, 220, .9);
-  stroke-width: 1.8px;
-  stroke-dasharray: .6px 8.6px;
-  stroke-linecap: round;
-}
-/* the opened door sits in front of the torn edge */
-.is-past .door,
-.is-today.is-opening .door { z-index: 2; }
+.perf .slits path { fill: none; stroke: #2a0e05; stroke-linecap: round; }
+.look-cream .perf .slits path { stroke: #5a3218; }
+.perf .score { fill: none; stroke: rgba(255, 250, 240, .22); stroke-width: 1px; } /* the fold: a faint crease, not a cut */
+.perf .nubs { display: none; }
+.perf .nubs path { fill: #f3e8d2; stroke: rgba(120, 80, 40, .35); stroke-width: .4px; }
+
+/* Opened: the cuts are gone (the door has pulled away) and the torn
+   bridges leave ragged bits on the frame. */
+.is-past .perf .slits, .is-past .perf .score,
+.is-today.is-opening .perf .slits, .is-today.is-opening .perf .score { display: none; }
+.is-past .perf .nubs, .is-today.is-opening .perf .nubs { display: inline; }
+.is-past .door, .is-today.is-opening .door { clip-path: var(--cut-open); z-index: 2; }
 
 /* ---- States ---------------------------------------------------------- */
 

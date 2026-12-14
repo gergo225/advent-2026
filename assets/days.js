@@ -12,6 +12,13 @@
  *   hinge   – optional: "left", "right" or "top" (otherwise picked per day).
  *   look    – door pattern: "green", "red", "cream", "stripes-green",
  *             "stripes-red", "dots-green", "dots-red", "check".
+ *   page    – optional: which page opens behind this door, by its name in
+ *             `pages` below. Days without one open their placeholder
+ *             (day-NN/).
+ *
+ * To move a page to another day, move its `page: "..."` to that day's
+ * line. The page's hint picture moves with it. Nothing else needs to
+ * change: the pages themselves don't know which day they are on.
  *
  * The hints below are placeholders; swap them for the real ones as each
  * day's page is made. Every grid cell must be covered by exactly one tile
@@ -20,6 +27,16 @@
 window.ADVENT = {
   year: 2026,
   month: 12, // December
+
+  // The day pages, by name. Each lives in pages/<name>/ (locked with its
+  // password; see tools/lock.mjs). Its hint replaces the day's own hint
+  // on the calendar.
+  pages: {
+    "cat-dress-up":  { hint: "🐱" },
+    "elf-photo":     { hint: "📸" },
+    "deck-the-tree": { hint: "🎄" },
+  },
+
   days: [
     { day: 1,  hint: "☕",  area: [1, 1, 2, 2], look: "stripes-green" },
     { day: 2,  hint: "🧦",  area: [3, 1, 1, 1], look: "red" },
@@ -35,9 +52,9 @@ window.ADVENT = {
     { day: 12, hint: "🎬",  area: [2, 6, 1, 2], look: "stripes-green" },
     { day: 13, hint: "🫖",  area: [3, 6, 2, 1], look: "red" },
     { day: 14, hint: "⛸️", area: [1, 7, 1, 1], look: "cream" },
-    { day: 15, hint: "🍷",  area: [3, 7, 1, 2], look: "dots-green" },
-    { day: 16, hint: "✉️",  area: [4, 7, 1, 1], look: "check" },
-    { day: 17, hint: "🦌",  area: [1, 8, 2, 2], look: "green" },
+    { day: 15, hint: "🍷",  area: [3, 7, 1, 2], look: "dots-green",  page: "cat-dress-up" },
+    { day: 16, hint: "✉️",  area: [4, 7, 1, 1], look: "check",       page: "elf-photo" },
+    { day: 17, hint: "🦌",  area: [1, 8, 2, 2], look: "green",       page: "deck-the-tree" },
     { day: 18, hint: "🎨",  area: [4, 8, 1, 2], look: "stripes-red" },
     { day: 19, hint: "🍰",  area: [3, 9, 1, 1], look: "cream" },
     { day: 20, hint: "❄️",  area: [1, 10, 1, 1], look: "red" },

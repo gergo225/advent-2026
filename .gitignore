@@ -1,0 +1,4 @@
+# Readable day pages and their passwords never go into this public repo.
+# Run `node tools/lock.mjs` to build the locked pages in pages/.
+src/
+passwords.json

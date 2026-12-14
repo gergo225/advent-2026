@@ -109,10 +109,22 @@ Behaviour that follows from these:
   opens up out of that same light, so it feels like entering a new world
   inside the card.
 - With "reduce motion" turned on, the tap just goes straight to the page.
-- **Day pages** live in `day-01/` … `day-24/` and share `assets/day.css`.
-  For now each is a placeholder that only shows its day number (plus a
-  small "‹ Calendar" link back). They are not locked yet; the password
-  lock comes when real content is added.
+- **Day pages** live in `pages/<name>/` and are put on a day in
+  `assets/days.js` (`page: "<name>"` on that day's line). To reorder,
+  move that line; the page itself never knows its day number. Days
+  without a page open their placeholder in `day-01/` … `day-24/`, which
+  only shows the day number (plus a small "‹ Calendar" link back).
+- **Locking:** the readable pages live in `src/pages/<name>/` and the
+  passwords in `passwords.json`; both are git-ignored and never
+  committed. `node tools/lock.mjs` bundles each page into one document,
+  encrypts it (AES-GCM, key from the password via PBKDF2) and writes
+  `pages/<name>/index.html`: a paper-ticket screen that asks for the
+  password and shows the page once it decrypts. Passwords ignore case and
+  surrounding spaces, and are remembered on the phone after the first
+  unlock. Run the script again after changing a page or a password.
+- Shared bits for the interactive pages are in `assets/play.css` and
+  `assets/play.js` (glossy buttons, drag and drop, sparkles, saving a
+  picture); the ticket screen is `assets/lock.css` and `assets/lock.js`.
 - **Performance rule for the dive:** nothing may repaint while the camera
   moves. The card is lifted out of the page flow (fixed) and becomes a GPU
   layer on tap; it is only scaled up to about 3×, and a single lightweight

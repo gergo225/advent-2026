@@ -51,7 +51,7 @@ body.play {
   text-align: right;
   text-shadow: 0 2px 0 rgba(255, 255, 255, .8);
 }
-.screen > .back { position: absolute; top: calc(10px + env(safe-area-inset-top)); left: 8px; }
+.screen > .back { z-index: 5; position: absolute; top: calc(10px + env(safe-area-inset-top)); left: 8px; }
 .topbar .icon-btn { position: absolute; top: calc(10px + env(safe-area-inset-top)); right: 10px; }
 
 /* ---- Glossy buttons ----------------------------------------------------- */

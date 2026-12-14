@@ -35,6 +35,8 @@ window.ADVENT = {
     "cat-dress-up":  { hint: "🐱" },
     "elf-photo":     { hint: "📸" },
     "deck-the-tree": { hint: "🎄" },
+    // Not on any day yet. To put one on a day, add page: "<name>" to
+    // that day's line below, e.g. { day: 15, ..., page: "cat-dress-up" }.
   },
 
   days: [
@@ -52,9 +54,9 @@ window.ADVENT = {
     { day: 12, hint: "🎬",  area: [2, 6, 1, 2], look: "stripes-green" },
     { day: 13, hint: "🫖",  area: [3, 6, 2, 1], look: "red" },
     { day: 14, hint: "⛸️", area: [1, 7, 1, 1], look: "cream" },
-    { day: 15, hint: "🍷",  area: [3, 7, 1, 2], look: "dots-green",  page: "cat-dress-up" },
-    { day: 16, hint: "✉️",  area: [4, 7, 1, 1], look: "check",       page: "elf-photo" },
-    { day: 17, hint: "🦌",  area: [1, 8, 2, 2], look: "green",       page: "deck-the-tree" },
+    { day: 15, hint: "🍷",  area: [3, 7, 1, 2], look: "dots-green" },
+    { day: 16, hint: "✉️",  area: [4, 7, 1, 1], look: "check" },
+    { day: 17, hint: "🦌",  area: [1, 8, 2, 2], look: "green" },
     { day: 18, hint: "🎨",  area: [4, 8, 1, 2], look: "stripes-red" },
     { day: 19, hint: "🍰",  area: [3, 9, 1, 1], look: "cream" },
     { day: 20, hint: "❄️",  area: [1, 10, 1, 1], look: "red" },

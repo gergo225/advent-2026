@@ -35,6 +35,14 @@
     return date.getDate();
   }
 
+  // A day that has a page (see `page` in days.js) shows that page's hint
+  // and opens pages/<name>/; any other day opens its placeholder day-NN/.
+  cfg.days.forEach(function (d) {
+    var page = d.page && cfg.pages && cfg.pages[d.page];
+    if (page && page.hint) d.hint = page.hint;
+    d.href = page ? "pages/" + d.page + "/" : "day-" + pad(d.day) + "/";
+  });
+
   var current = now();
   var today = todayNumber(current);
 
@@ -225,7 +233,7 @@
       tile.type = "button";
       tile.setAttribute("aria-label", "Day " + d.day + ", opens on December " + d.day);
     } else {
-      tile.href = "day-" + pad(d.day) + "/";
+      tile.href = d.href;
       tile.setAttribute("aria-label", "Day " + d.day + (state === "today" ? ", today" : ", opened"));
     }
 

@@ -1,0 +1,138 @@
+/* The paper ticket that asks for a day's password. Load after day.css. */
+
+body.locked { overflow: hidden; }
+body.is-remembered .ticket-wrap { visibility: hidden; }
+
+.ticket-wrap {
+  width: min(100vw, 460px);
+  padding: 0 22px;
+  animation: arrive 1.2s cubic-bezier(.2, .7, .2, 1) .3s both;
+}
+
+.ticket {
+  --notch: 14px;
+  position: relative;
+  margin: 0;
+  padding: 26px 24px 24px;
+  text-align: center;
+  color: var(--green-dark);
+  /* paper with two punched notches */
+  -webkit-mask:
+    radial-gradient(circle at 0 40%, transparent var(--notch), #000 calc(var(--notch) + .5px)) left / 51% 100% no-repeat,
+    radial-gradient(circle at 100% 40%, transparent var(--notch), #000 calc(var(--notch) + .5px)) right / 51% 100% no-repeat;
+  mask:
+    radial-gradient(circle at 0 40%, transparent var(--notch), #000 calc(var(--notch) + .5px)) left / 51% 100% no-repeat,
+    radial-gradient(circle at 100% 40%, transparent var(--notch), #000 calc(var(--notch) + .5px)) right / 51% 100% no-repeat;
+  background-color: #fffaf0;
+  border-radius: 14px;
+  filter: drop-shadow(0 12px 20px rgba(80, 40, 10, .25));
+  transform: rotate(-1.5deg);
+}
+.ticket::before { /* red stripe along the top */
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 10px;
+  border-radius: 14px 14px 0 0;
+  background: repeating-linear-gradient(-45deg, var(--red) 0 10px, #fff 10px 20px);
+}
+.ticket::after { /* tear line between the notches */
+  content: "";
+  position: absolute;
+  left: calc(var(--notch) + 6px);
+  right: calc(var(--notch) + 6px);
+  top: 40%;
+  border-top: 2px dashed rgba(20, 64, 47, .25);
+}
+
+.ticket-kicker {
+  margin: 4px 0 0;
+  font: 700 .75rem/1 system-ui, sans-serif;
+  letter-spacing: .3em;
+  text-transform: uppercase;
+  color: var(--red);
+}
+.ticket-day {
+  margin: 6px 0 2px;
+  font: 800 2rem/1.1 var(--serif);
+}
+.ticket-sub {
+  margin: 0 0 34px;
+  font-size: .9rem;
+  opacity: .75;
+}
+
+.ticket-input {
+  display: block;
+  width: 100%;
+  min-height: 50px;
+  margin: 0 0 12px;
+  padding: 0 16px;
+  border: 2px solid #e3cfa6;
+  border-radius: 12px;
+  background: #fff;
+  color: var(--green-dark);
+  font: 700 1.2rem/1 ui-monospace, "SF Mono", Menlo, monospace;
+  text-align: center;
+  letter-spacing: .06em;
+  outline: none;
+}
+.ticket-input:focus { border-color: var(--gold); box-shadow: 0 0 0 4px rgba(233, 180, 76, .3); }
+.ticket-input::placeholder { color: #c9b48d; font-weight: 400; }
+
+.ticket-go {
+  width: 100%;
+  min-height: 50px;
+  border: 2px solid #7d1820;
+  border-radius: 999px;
+  color: #fff;
+  font: 800 1.05rem/1 system-ui, sans-serif;
+  background: linear-gradient(180deg, #e2525a, #b3262f);
+  box-shadow: 0 3px 0 #7d1820, inset 0 2px 0 rgba(255, 255, 255, .35);
+  cursor: pointer;
+}
+.ticket-go:active { transform: translateY(3px); box-shadow: 0 0 0 #7d1820; }
+.is-checking .ticket-go { opacity: .6; pointer-events: none; }
+
+.ticket-msg {
+  min-height: 1.3em;
+  margin: 12px 0 0;
+  font-size: .9rem;
+  font-weight: 600;
+  color: var(--red);
+}
+
+.ticket.is-wrong { animation: shake .45s ease; }
+@keyframes shake {
+  0%, 100% { transform: rotate(-1.5deg) translateX(0); }
+  20% { transform: rotate(-1.5deg) translateX(-10px); }
+  40% { transform: rotate(-1.5deg) translateX(9px); }
+  60% { transform: rotate(-1.5deg) translateX(-6px); }
+  80% { transform: rotate(-1.5deg) translateX(4px); }
+}
+
+.ticket-stamp {
+  position: absolute;
+  left: 50%;
+  top: 40%;
+  padding: 6px 16px;
+  border: 4px solid var(--red);
+  border-radius: 10px;
+  color: var(--red);
+  font: 800 1.9rem/1 var(--serif);
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  opacity: 0;
+  transform: translate(-50%, -50%) rotate(-14deg) scale(2.2);
+  pointer-events: none;
+}
+.is-open .ticket-stamp { animation: stamp .35s cubic-bezier(.3, .6, .4, 1.2) forwards; }
+.is-open { animation: lift-off .6s ease-in .55s forwards; }
+@keyframes stamp { to { opacity: .9; transform: translate(-50%, -50%) rotate(-14deg) scale(1); } }
+@keyframes lift-off { to { transform: rotate(-1.5deg) translateY(-30px) scale(1.05); opacity: 0; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .ticket-wrap, .ticket.is-wrong, .is-open, .is-open .ticket-stamp { animation: none; }
+}

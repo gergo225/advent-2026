@@ -20,3 +20,17 @@ you can save it.
 
 Decorate a Christmas tree: draw globes and decorations on it (similar to
 the dress-up game), in a 2010s style, so it feels a bit nostalgic too.
+
+## Carol keys
+
+A piano-tiles-like mini-game: keys fall down four lanes and each tap
+plays the next note of a simple Christmas carol (Jingle Bells, Deck the
+Halls, We Wish You a Merry Christmas), with sound. Finish the carol and it
+starts again, a bit faster.
+
+## Reindeer run
+
+A reindeer runs through the snowy night and you tap to jump over
+obstacles (presents, snowmen, little trees), like the offline dinosaur
+game in Chrome. Tap again in the air for a magic flying hop, and catch
+stars on the way.

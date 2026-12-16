@@ -37,6 +37,7 @@ window.ADVENT = {
     "deck-the-tree": { hint: "🎄" },
     "carol-keys":    { hint: "🎹" },
     "reindeer-run":  { hint: "🦌" },
+    "gingerbread":   { hint: "🍪" },
     // Not on any day yet. To put one on a day, add page: "<name>" to
     // that day's line below, e.g. { day: 15, ..., page: "cat-dress-up" }.
   },

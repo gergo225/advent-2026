@@ -34,3 +34,11 @@ A reindeer runs through the snowy night and you tap to jump over
 obstacles (presents, snowmen, little trees), like the offline dinosaur
 game in Chrome. Tap again in the air for a magic flying hop, and catch
 stars on the way.
+
+## Gingerbread kitchen
+
+A step-by-step cooking game, like the cooking-school games: make
+gingerbread from scratch. Gather the ingredients in recipe order, stir the
+dough, roll it out, cut cookies, take them out of the oven when golden,
+then decorate a gingerbread man with icing and candies. Each step earns up
+to 3 stars.
